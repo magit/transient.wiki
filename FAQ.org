@@ -1,2 +1,8 @@
-* Incompatible packages
+The manual comes with a [[https://magit.vc/manual/transient/FAQ.html][FAQ]].
+
+Additionally some issues in the issue tracker are
+[[https://github.com/magit/transient/issues?q=label%3Afaq+][marked with the *faq* label]].
+
+** Incompatible packages
+
 - ~popwin~ [[https://github.com/magit/magit/issues/4082][see magit#4082]]

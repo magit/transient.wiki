@@ -1,0 +1,36 @@
+ Welcome to the Transient wiki!
+
+* Documentation
+
+- [[https://magit.vc/manual/transient][Transient User and Developer Manual]]
+- (TODO) [[Tutorial][Tutorial]]
+- [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
+- Users are encouraged to add to the [[Tips and Tricks]] wiki page.
+
+** Third-party documentation
+
+- [[https://www.youtube.com/watch?v=w3krYEeqnyk][Conquering Kubernetes with Emacs]] Adrien Brochard talks about how to
+  integrate the Kubernetes client into an Emacs workflow. The key
+  takeaways have little to do about Kubernetes itself, but rather
+  focus on the design and implementation of an integration between two
+  complex systems: from how to deal with async sub-processes, defining
+  an appropriate major mode, to proposing a modern and intelligent
+  user experience.
+  [[https://gist.github.com/abrochard/dd610fc4673593b7cbce7a0176d897de#modern-ux]]
+- [[https://www.reddit.com/r/emacs/comments/m518xh][Transient API Example (Alternative Bindings Part 1)]]
+
+* Legal
+
+The wiki is released under the same terms as the code.
+
+#+begin_quote
+  This wiki is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published
+  by the Free Software Foundation, either version 3 of the License,
+  or (at your option) any later version.
+
+  This wiki is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+#+end_quote
