@@ -7,7 +7,7 @@
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 - Users are encouraged to add to the [[Tips and Tricks]] wiki page.
 
-* What is Purpose of Transient?
+* What is the Purpose of Transient?
 
 Complexity tends to grow with time.  How do you manage the complexity of commands?  Consider the humble shell command =ls=.  It now has over /fifty/ command line options.  Some of these are boolean flags (=ls -l=). Some take arguments (=ls -l --sort=s=).  Some have no effect unless paired with other flags (=ls -lh=).  Some are _mutually exclusive_ (=ls -ltc=).  Some shell commands even have so many options that they introduce /subcommands/ (=git branch= vs. =git commit=), each with their own rich set of options (=git branch -f=).
 
