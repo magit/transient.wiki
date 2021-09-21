@@ -1,0 +1,232 @@
+- There are some useful links in issue [[https://github.com/magit/transient/issues/51][#51]].
+- Issues with the [[https://github.com/magit/transient/issues?q=is%3Aissue+is%3Aopen+label%3Afaq][`faq` label]] are also useful.
+
+* Transient Developer Quick Start
+
+  This guide assumes you have minimal knowledge of Emacs, some programming
+  experience in lisp and non-lisp languages, and have at least seen screenshots
+  of =magit=.
+
+** Terminology
+
+   Transient gets it's name from the non-persistent keymap and the popup UI for
+   displaying that keymap.  It is a transient, ie temporary UI.  The most basic
+   user flow looks like this:
+
+   =Prefix -> Suffix=
+
+   - The *prefix* is the command you invoke first, such as =magit-dispatch=
+   - A *suffix* is a bound command displayed in the UI, such as =magit-stage=
+
+   The entire ensemble (UI & keymap) is frequently referred to as "a
+   transient".  "Prefix" and "a transient" are almost the same thing.  Invoking
+   a prefix will show a transient.
+     
+*** Nesting
+     
+   A prefix can be bound as a suffix.  This is what happens when, in the
+   =magit-dispatch= transient, you select =l= for =magit-log=. When calling
+   nested transients, the sentences look like this:
+
+   =Prefix -> Suffix (Prefix) -> Suffix (Prefix) -> Suffix=
+
+*** Infix
+
+   Some suffixes are designed to hold state, toggling or storing an argument.
+   Infixes are suffixes made for this purpose.  A full command sentence may look
+   like this:
+
+   =Prifix -> Infix -> Infix -> Suffix=
+
+*** Summary   
+
+   - *Prefixes* display the pop-up UI and bind the keymap.
+   - *Suffixes* are bound within a prefix
+   - *Infixes* are a specialized suffix with easy support in the API for storing
+     state
+   - A *Suffix* may be a new *Prefix*, in which case the transient is nested
+
+** Objects & EIEIO
+
+   Emacs lisp ships with eieio, a close cousin to the Common Lisp Object
+   System.  It's OOP.  There are classes & subclasses.  You can inherit into new
+   classes and override methods to customize behaviors.  *There is no new syntax
+   being used.*  It's just vanilla plists.  You can use eieio API's to explore
+   transient objects.  Let's look at some transients you have already:
+
+   #+begin_src elisp
+     (get 'magit-log 'transient--layout)
+     (get 'magit-log 'transient--prefix)
+   #+end_src
+
+* API Examples
+   
+** Hello Transient!
+
+  #+begin_src elisp
+    (transient-define-prefix transient-toys-hello ()
+      "Say hello"
+       [("h" "hello" (lambda () (interactive) (message "hello")))])
+  #+end_src
+
+  Just =execute-extended-command= (M-x) and select =transient-toys-hello= to
+  view this transient.  All transients are commands and all of the actions are
+  also commands.
+
+** Binding to Commands
+
+   Any command can be used.  It's a good reason to use =private--namespace=
+   style names for suffix actions since these commands don't show up in (M-x) by
+   default.
+
+   #+begin_src elisp
+     (defun transient-toys--wave ()
+       "Wave at the user"
+       (interactive)
+       (message (propertize
+                 (format "Waves at %s" (current-time-string))
+                 'face 'success)))
+
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [("w" "wave" transient-toys--wave)])
+   #+end_src
+
+** Property API
+
+   There are compact forms and explicit forms.  Not all behaviors have a compact
+   form, so as you use more behaviors, you will see more of the property style
+   API.  Here we use the =:transient= property, set to true so that the
+   transient remains ...transient instead of exiting.
+
+   #+begin_src elisp
+          (transient-define-prefix transient-toys-wave ()
+            "Wave at the user"
+            [("w" "wave" transient-toys--wave :transient t)])
+   #+end_src
+
+   Launch the command, wave several times (note timestamp update) and then exit
+   with (C-g).
+
+** Transient Suffix API
+
+   The =transient-define-suffix= macro can help if you need to bind a command in
+   multiple places and only override some properties for some prefixes.  It
+   makes the transient definition more compact at the expense of a more verbose
+   command.
+
+   #+begin_src elisp
+     (transient-define-suffix transient-toys--wave ()
+       "Wave at the user"
+       :transient t
+       :key "w"
+       :description "wave"
+       (interactive)
+       (message (propertize
+                 (format "Waves at %s" (current-time-string))
+                 'face 'success)))
+
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [(transient-toys--wave)])
+   #+end_src
+
+** Overriding in the Compact Form
+
+   Even if you define a property via one of the macros, you can still override
+   that property in the later transient definition.  This includes both the
+   compact forms and property API's.
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [("fw" "Furiously wave" transient-toys--wave :transient nil)])
+   #+end_src
+
+** Adding More Groups
+
+   There is basic layout support and you can use it to collect or differentiate
+   commands.  To define a transient, you need at least one group.  Groups are
+   vectors, delimited as =[ ...group... ]=.
+
+   If you begin a group vector with a string, you get a group heading.  Groups
+   also support some
+   [[https://magit.vc/manual/transient/Group-Specifications.html#Group-Specifications][properties]].
+
+   There is no =transient-define-group= at this time.
+
+   The default behavior treats groups a little differently depending on how they
+   are nested.  For most simple groupings, this is sufficient control.
+
+*** Groups one on top of the other:
+   
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [("wo" "wave one" transient-toys--wave)]
+       [("wt" "wave two" transient-toys--wave)])
+   #+end_src
+
+*** Groups side by side
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [[("wo" "wave one" transient-toys--wave)]
+        [("wt" "wave two" transient-toys--wave)]])
+   #+end_src
+
+*** Group on top of groups side by side
+   
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [("wo" "wave one" transient-toys--wave)]
+
+       [[("wt" "wave two" transient-toys--wave)]
+        [("wa" "wave all" transient-toys--wave)]])
+   #+end_src
+
+** Group Labels
+
+   Very straightforward.  Just make the first element in the vector a string or
+   add a =:description= property, which can be a function.
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       ["Group One"
+        ("wo" "wave one" transient-toys--wave)
+        ("we" "wave emotionally" transient-toys--wave)]
+  
+       ["Group Two"
+        ("ws" "wave some" transient-toys--wave)
+        ("wb" "wave better" transient-toys--wave)]
+
+       [["Group Three" ("wt" "wave two" transient-toys--wave)]
+        ["Group Four" ("wa" "wave all" transient-toys--wave)]])
+   #+end_src
+
+** Dynamic Labels
+
+   Note, the property API for dynamic descriptions is the same for both prefixes
+   and suffixes.
+   
+   #+begin_src elisp
+     (require 'cl-lib)
+
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       ["Group One"
+        ("wo" "wave one" transient-toys--wave)
+        ("we" "wave emotionally" transient-toys--wave)]
+
+       [:description current-time-string
+        ("ws" "wave some" transient-toys--wave)
+        ("wb" "wave better" transient-toys--wave)]
+
+       [[:description (lambda () (format "Group %s" (cl-gensym))) 
+                      ("wt" "wave two" transient-toys--wave)]
+        [:description (lambda () (format "Group %s" (cl-gensym)))
+                      ("wa" "wave all" transient-toys--wave)]])
+   #+end_src
