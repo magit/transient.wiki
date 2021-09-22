@@ -358,7 +358,7 @@ of =magit=.
    If you need to fine-tune a switch, use =transient-define-infix=.  Likewise,
    use =transient-define-argument= for fine-tuning an argument.  The class
    definitions can be used as a reference while the
-   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]
+   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]]
    provides more explanation.
 
    In the example below, =:init-value= is defined to randomly set the switch to
