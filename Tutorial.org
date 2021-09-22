@@ -21,9 +21,9 @@
    The entire ensemble (UI & keymap) is frequently referred to as "a
    transient".  "Prefix" and "a transient" are almost the same thing.  Invoking
    a prefix will show a transient.
-     
+
 *** Nesting
-     
+
    A prefix can be bound as a suffix.  This is what happens when, in the
    =magit-dispatch= transient, you select =l= for =magit-log=. When calling
    nested transients, the sentences look like this:
@@ -38,7 +38,7 @@
 
    =Prifix -> Infix -> Infix -> Suffix=
 
-*** Summary   
+*** Summary
 
    - *Prefixes* display the pop-up UI and bind the keymap.
    - *Suffixes* are bound within a prefix
@@ -50,33 +50,53 @@
 
    Emacs lisp ships with eieio, a close cousin to the Common Lisp Object
    System.  It's OOP.  There are classes & subclasses.  You can inherit into new
-   classes and override methods to customize behaviors.  *There is no new syntax
-   being used.*  It's just vanilla plists.  You can use eieio API's to explore
-   transient objects.  Let's look at some transients you have already:
+   classes and override methods to customize behaviors.
+
+   When defining a transient prefix or suffix, you will see a lot of =:property
+   value= pairs.  *This is not a syntax.* It's just vanilla lists.  Macros like
+   =define-transient-prefix= will read these values into a list and use them to
+   create objects with those properties.
+
+   You can use eieio API's to explore transient objects.  Let's look at some
+   transients you have already:
 
    #+begin_src elisp
-     (get 'magit-log 'transient--layout)
-     (get 'magit-log 'transient--prefix)
+     ;; 'transient--prefix object is stored in symbol properties
+     (setq prefix-object (plist-get (symbol-plist 'magit-log) 'transient--prefix))
+     ;; get the class of the object
+     (setq prefix-class (eieio-object-class prefix-object))
+     ;; get the slots for that class, returns a list of structs
+     (eieio-class-slots prefix-class)
+     ;; print some basic information about slots & methods
+     (eieio-help-class prefix-class)
    #+end_src
 
+   #+RESULTS:
+   | [1 transient-column (:description Commit limiting) ((1 transient-suffix (:command magit-log:-n)) (1 transient-suffix (:command magit:--author)) (7 transient-option (:key =s :description Limit to commits since :argument --since= :command transient:magit-log:--since= :reader transient-read-date)) (7 transient-option (:key =u :description Limit to commits until :argument --until= :command transient:magit-log:--until= :reader transient-read-date)) (1 transient-suffix (:command magit-log:--grep)) (7 transient-switch (:key -i :description Search case-insensitive :shortarg -i :argument --regexp-ignore-case :command transient:magit-log:--regexp-ignore-case)) (7 transient-switch (:key -I :description Invert search pattern :argument --invert-grep :command transient:magit-log:--invert-grep)) (1 transient-suffix (:command magit-log:-G)) (1 transient-suffix (:command magit-log:-S)) (1 transient-suffix (:command magit-log:-L)) ...)] | [1 transient-column (:description History simplification) ((1 transient-switch (:key -D :description Simplify by decoration :argument --simplify-by-decoration :command transient:magit-log:--simplify-by-decoration)) (1 transient-suffix (:command magit:--)) (1 transient-switch (:key -f :description Follow renames when showing single-file log :argument --follow :command transient:magit-log:--follow)) (6 transient-switch (:key /s :description Only commits changing given paths :argument --sparse :command transient:magit-log:--sparse)) (7 transient-switch (:key /d :description Only selected commits plus meaningful history :argument --dense :command transient:magit-log:--dense)) (7 transient-switch (:key /a :description Only commits existing directly on ancestry path :argument --ancestry-path :command transient:magit-log:--ancestry-path)) (6 transient-switch (:key /f :description Do not prune history :argument --full-history :command transient:magit-log:--full-history)) (7 transient-switch (:key /m :description Prune some history :argument --simplify-merges :command transient:magit-log:--simplify-merges)))] | [1 transient-column (:description Commit ordering) ((1 transient-suffix (:command magit-log:--*-order)) (1 transient-switch (:key -r :description Reverse order :argument --reverse :command transient:magit-log:--reverse)))] | [1 transient-column (:description Formatting) ((1 transient-switch (:key -g :description Show graph :argument --graph :command transient:magit-log:--graph)) (1 transient-switch (:key -c :description Show graph in color :argument --color :command transient:magit-log:--color)) (1 transient-switch (:key -d :description Show refnames :argument --decorate :command transient:magit-log:--decorate)) (1 transient-switch (:key =S :description Show signatures :argument --show-signature :command transient:magit-log:--show-signature)) (1 transient-switch (:key -h :description Show header :argument ++header :command transient:magit-log:++header)) (1 transient-switch (:key -p :description Show diffs :shortarg -p :argument --patch :command transient:magit-log:--patch)) (1 transient-switch (:key -s :description Show diffstats :argument --stat :command transient:magit-log:--stat)))] | [1 transient-columns nil ([1 transient-column (:description Log) ((1 transient-suffix (:key l :description current :command magit-log-current)) (1 transient-suffix (:key o :description other :command magit-log-other)) (1 transient-suffix (:key h :description HEAD :command magit-log-head)))] [1 transient-column (:description ) ((1 transient-suffix (:key L :description local branches :command magit-log-branches)) (7 transient-suffix (:key B :description matching branches :command magit-log-matching-branches)) (7 transient-suffix (:key T :description matching tags :command magit-log-matching-tags)) (1 transient-suffix (:key b :description all branches :command magit-log-all-branches)) (1 transient-suffix (:key a :description all references :command magit-log-all)) (7 transient-suffix (:key m :description merged :command magit-log-merged)))] [1 transient-column (:description Reflog) ((1 transient-suffix (:key r :description current :command magit-reflog-current)) (1 transient-suffix (:key O :description other :command magit-reflog-other)) (1 transient-suffix (:key H :description HEAD :command magit-reflog-head)))] [1 transient-column (:if (lambda nil (require 'magit-wip) (magit--any-wip-mode-enabled-p)) :description Wiplog) ((1 transient-suffix (:key i :description index :command magit-wip-log-index)) (1 transient-suffix (:key w :description worktree :command magit-wip-log-worktree)))] [1 transient-column (:description Other) ((5 transient-suffix (:key s :description shortlog :command magit-shortlog)))])] |
+
 * API Examples
-   
+
 ** Hello Transient!
 
   #+begin_src elisp
     (transient-define-prefix transient-toys-hello ()
       "Say hello"
        [("h" "hello" (lambda () (interactive) (message "hello")))])
+
+    (transient-toys-hello)
   #+end_src
 
-  Just =execute-extended-command= (M-x) and select =transient-toys-hello= to
+  #+RESULTS:
+  | [1 transient-column nil ((1 transient-suffix (:key h :description hello :command transient:transient-toys-hello:hello)))] |
+
+  Just =execute-extended-command= *(M-x)* and select =transient-toys-hello= to
   view this transient.  All transients are commands and all of the actions are
   also commands.
 
 ** Binding to Commands
 
    Any command can be used.  It's a good reason to use =private--namespace=
-   style names for suffix actions since these commands don't show up in (M-x) by
+   style names for suffix actions since these commands don't show up in *(M-x)* by
    default.
 
    #+begin_src elisp
@@ -90,7 +110,12 @@
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
        [("w" "wave" transient-toys--wave)])
+
+     (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
 
 ** Property API
 
@@ -100,10 +125,15 @@
    transient remains ...transient instead of exiting.
 
    #+begin_src elisp
-          (transient-define-prefix transient-toys-wave ()
-            "Wave at the user"
-            [("w" "wave" transient-toys--wave :transient t)])
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       [("w" "wave" transient-toys--wave :transient t)])
+
+     (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | [1 transient-column nil ((1 transient-suffix (:key w :description wave :command transient-toys--wave :transient t)))] |
 
    Launch the command, wave several times (note timestamp update) and then exit
    with (C-g).
@@ -119,7 +149,7 @@
      (transient-define-suffix transient-toys--wave ()
        "Wave at the user"
        :transient t
-       :key "w"
+       :key "C-w"
        :description "wave"
        (interactive)
        (message (propertize
@@ -129,7 +159,12 @@
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
        [(transient-toys--wave)])
+
+     (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | [1 transient-column nil ((1 transient-suffix (:command transient-toys--wave)))] |
 
 ** Overriding in the Compact Form
 
@@ -141,6 +176,8 @@
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
        [("fw" "Furiously wave" transient-toys--wave :transient nil)])
+
+     (transient-toys-wave)
    #+end_src
 
 ** Adding More Groups
@@ -159,25 +196,35 @@
    are nested.  For most simple groupings, this is sufficient control.
 
 *** Groups one on top of the other:
-   
+
    #+begin_src elisp
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
        [("wo" "wave one" transient-toys--wave)]
        [("wt" "wave two" transient-toys--wave)])
+
+    (transient-toys-wave)
    #+end_src
 
 *** Groups side by side
+
+   #+RESULTS:
+   | [1 transient-column nil ((1 transient-suffix (:key wo :description wave one :command transient-toys--wave)))] | [1 transient-column nil ((1 transient-suffix (:key wt :description wave two :command transient-toys--wave)))] |
 
    #+begin_src elisp
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
        [[("wo" "wave one" transient-toys--wave)]
         [("wt" "wave two" transient-toys--wave)]])
+
+     (transient-toys-wave)
    #+end_src
 
+   #+RESULTS:
+   | [1 transient-columns nil ([1 transient-column nil ((1 transient-suffix (:key wo :description wave one :command transient-toys--wave)))] [1 transient-column nil ((1 transient-suffix (:key wt :description wave two :command transient-toys--wave)))])] |
+
 *** Group on top of groups side by side
-   
+
    #+begin_src elisp
      (transient-define-prefix transient-toys-wave ()
        "Wave at the user"
@@ -185,7 +232,12 @@
 
        [[("wt" "wave two" transient-toys--wave)]
         [("wa" "wave all" transient-toys--wave)]])
+
+     (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | [1 transient-column nil ((1 transient-suffix (:key wo :description wave one :command transient-toys--wave)))] | [1 transient-columns nil ([1 transient-column nil ((1 transient-suffix (:key wt :description wave two :command transient-toys--wave)))] [1 transient-column nil ((1 transient-suffix (:key wa :description wave all :command transient-toys--wave)))])] |
 
 ** Group Labels
 
@@ -198,20 +250,25 @@
        ["Group One"
         ("wo" "wave one" transient-toys--wave)
         ("we" "wave emotionally" transient-toys--wave)]
-  
+
        ["Group Two"
         ("ws" "wave some" transient-toys--wave)
         ("wb" "wave better" transient-toys--wave)]
 
        [["Group Three" ("wt" "wave two" transient-toys--wave)]
         ["Group Four" ("wa" "wave all" transient-toys--wave)]])
+
+     (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Group One) ((1 transient-suffix (:key wo :description wave one :command transient-toys--wave)) (1 transient-suffix (:key we :description wave emotionally :command transient-toys--wave)))] | [1 transient-column (:description Group Two) ((1 transient-suffix (:key ws :description wave some :command transient-toys--wave)) (1 transient-suffix (:key wb :description wave better :command transient-toys--wave)))] | [1 transient-columns nil ([1 transient-column (:description Group Three) ((1 transient-suffix (:key wt :description wave two :command transient-toys--wave)))] [1 transient-column (:description Group Four) ((1 transient-suffix (:key wa :description wave all :command transient-toys--wave)))])] |
 
 ** Dynamic Labels
 
    Note, the property API for dynamic descriptions is the same for both prefixes
    and suffixes.
-   
+
    #+begin_src elisp
      (require 'cl-lib)
 
@@ -225,8 +282,146 @@
         ("ws" "wave some" transient-toys--wave)
         ("wb" "wave better" transient-toys--wave)]
 
-       [[:description (lambda () (format "Group %s" (cl-gensym))) 
+       [[:description (lambda () (format "Group %s" (cl-gensym)))
                       ("wt" "wave two" transient-toys--wave)]
         [:description (lambda () (format "Group %s" (cl-gensym)))
                       ("wa" "wave all" transient-toys--wave)]])
+
+    (transient-toys-wave)
    #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Group One) ((1 transient-suffix (:key wo :description wave one :command transient-toys--wave)) (1 transient-suffix (:key we :description wave emotionally :command transient-toys--wave)))] | [1 transient-column (:description current-time-string) ((1 transient-suffix (:key ws :description wave some :command transient-toys--wave)) (1 transient-suffix (:key wb :description wave better :command transient-toys--wave)))] | [1 transient-columns nil ([1 transient-column (:description (lambda nil (format Group %s (cl-gensym)))) ((1 transient-suffix (:key wt :description wave two :command transient-toys--wave)))] [1 transient-column (:description (lambda nil (format Group %s (cl-gensym)))) ((1 transient-suffix (:key wa :description wave all :command transient-toys--wave)))])] |
+
+** Infix
+
+   Functions need arguments.  Infixes are specialized suffixes with behavior
+   defaults that make sense for setting values.  They have interfaces for
+   persisting state across invocations.
+
+   The compact style for infixes is heavily influenced by the CLI style switches
+   and arguments that transient was built to control.  The "=" character at the
+   end of the long option (=:argument=) results in an argument with a value
+   instead of a boolean switch.
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+       ["Arguments"
+        ("-s" "switch" "--switch")
+        ("-a" "argument" "--argument=")
+        ("t" "toggle" "--toggle")
+        ("v" "value" "--value=")]
+
+       ["Commands"
+        ("ws" "wave some" transient-toys--wave)
+        ("wb" "wave better" transient-toys--wave)])
+
+     (transient-toys-wave)
+   #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-switch (:key -s :description switch :argument --switch :command transient:transient-toys-wave:--switch)) (1 transient-option (:key -a :description argument :argument --argument= :command transient:transient-toys-wave:--argument=)) (1 transient-switch (:key t :description toggle :argument --toggle :command transient:transient-toys-wave:--toggle)) (1 transient-option (:key v :description value :argument --value= :command transient:transient-toys-wave:--value=)))] | [1 transient-column (:description Commands) ((1 transient-suffix (:key ws :description wave some :command transient-toys--wave)) (1 transient-suffix (:key wb :description wave better :command transient-toys--wave)))] |
+
+   If you need to fine-tune a switch, use =transient-define-infix=.  Likewise,
+   use =transient-define-argument= for fine-tuning an argument.  The class
+   definitions can be used as a reference while the
+   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]
+   provides more explanation.
+
+   In the example below, =:init-value= is defined to randomly set the switch to
+   true.  Every time you invoke the =transient-toys-wave= prefix, there's a
+   chance that the =--switch= will already be set.
+
+   #+begin_src elisp
+     ; there is some built-in class introspection you might want to play with
+     ; (eieio-help-class transient-infix)
+
+     (transient-define-infix transient-toys--switch ()
+       "Switch on and off"
+       :argument "--switch"
+       :shortarg "-s" ; will be used for :key when key is not set
+       :description "switch"
+       ; if you haven't seen setf, think of it as having the power to set via a getter
+       :init-value (lambda (ob)
+                     (setf
+                      (slot-value ob 'value) ; get value
+                      (eq 0 (random 2))))) ; write t with 50% probability
+
+     (transient-define-prefix transient-toys-args ()
+       "Wave at the user"
+       ["Arguments"
+        (transient-toys--switch)])
+
+     (transient-toys-args)
+   #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-suffix (:command transient-toys--switch)))] |
+
+*** Choices
+
+   Choices can be set for an argument.  The property API and
+   =transient-define-argument= are equavalent for configuring choices.  You can
+   either hardcode or generate choices.
+
+   #+begin_src elisp
+     (transient-define-argument transient-toys--animals-argument ()
+       "Animal picker"
+       :argument "--animal="
+       :shortarg "-a"
+       :description "Animals"
+       ; :multi-value t ; multi-value can be set to --animals=fox,otter,kitten etc
+       :class 'transient-option
+       :choices '("fox" "kitten" "perigrine" "otter"))
+
+     (transient-define-prefix transient-toys-animals ()
+       "Select animal"
+       ["Arguments"
+        (transient-toys--animals-argument)])
+
+     (transient-toys-animals)
+   #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-suffix (:command transient-toys--animals-argument)))] |
+
+*** Choices compact form
+
+   The compact form of choices can be used for a compact argument.  Use =:class
+   'transient-option= if you need to force the class.
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-animals ()
+       "Select animal"
+       ["Arguments"
+        ("-a" "Animal" "--animal=" :choices ("fox" "kitten" "perigrine" "otter"))])
+
+     (transient-toys-animals)
+   #+end_src
+
+*** Choices from a function
+
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-wave:--animal= :choices (fox kitten perigrine otter))))] |
+
+   #+begin_src elisp
+     (defun transient-toys--animal-choices (a b c)
+      (if (eq 0 (random 2))
+          '("fox" "kitten" "otter")
+        '("ant" "perigrine" "zebra")))
+
+     (transient-define-prefix transient-toys-animals ()
+       "Select animal"
+       ["Arguments"
+        ("-a" "Animal" "--animal="
+         :always-read t ; don't allow unsetting, just read a new value
+         :choices transient-toys--animal-choices)])
+
+     (transient-toys-animals)
+   #+end_src
+
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-animals:--animal= :always-read t ...)))] |
+
+
