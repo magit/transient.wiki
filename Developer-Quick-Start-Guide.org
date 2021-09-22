@@ -328,7 +328,7 @@ of =magit=.
    #+RESULTS:
    | transient--resume-which-key-mode |
 
-*** Default Values
+**** Default Values
 
     Every transient prefix has a value.  It's a list.  You can set it to create
     defaults for switches and arguments.
