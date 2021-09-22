@@ -297,10 +297,17 @@ of =magit=.
    defaults that make sense for setting values.  They have interfaces for
    persisting state across invocations.
 
-   The compact style for infixes is heavily influenced by the CLI style switches
-   and arguments that transient was built to control.  The "=" character at the
-   end of the long option (=:argument=) results in an argument with a value
-   instead of a boolean switch.
+*** Switches & Arguments
+
+   Switches are boolean.  Arguments accept values.
+
+   The compact style is heavily influenced by the CLI style switches and
+   arguments that transient was built to control.  The "=" character at the end
+   of the long option (~:argument~) results in an argument with a value instead
+   of a boolean switch.
+
+   Because switches rarely need special behavior, the compact form is more
+   common.
 
    #+begin_src elisp
      (transient-define-prefix transient-toys-wave ()
@@ -324,7 +331,7 @@ of =magit=.
    If you need to fine-tune a switch, use =transient-define-infix=.  Likewise,
    use =transient-define-argument= for fine-tuning an argument.  The class
    definitions can be used as a reference while the
-   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]
+   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]]
    provides more explanation.
 
    In the example below, =:init-value= is defined to randomly set the switch to
