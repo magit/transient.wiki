@@ -34,7 +34,7 @@ of =magit=.
    Infixes are suffixes made for this purpose.  A full command sentence may look
    like this:
 
-   =Prifix -> Infix -> Infix -> Suffix=
+   =Prefix -> Infix -> Infix -> Suffix=
 
 *** Summary
 
