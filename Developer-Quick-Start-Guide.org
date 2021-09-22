@@ -1,11 +1,9 @@
+This guide assumes you have minimal knowledge of Emacs, some programming
+experience in lisp and non-lisp languages, and have at least seen screenshots
+of =magit=.
+
 - There are some useful links in issue [[https://github.com/magit/transient/issues/51][#51]].
 - Issues with the [[https://github.com/magit/transient/issues?q=is%3Aissue+is%3Aopen+label%3Afaq][`faq` label]] are also useful.
-
-* Transient Developer Quick Start
-
-  This guide assumes you have minimal knowledge of Emacs, some programming
-  experience in lisp and non-lisp languages, and have at least seen screenshots
-  of =magit=.
 
 ** Terminology
 
