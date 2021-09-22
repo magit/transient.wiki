@@ -3,7 +3,7 @@
 * Documentation
 
 - [[https://magit.vc/manual/transient][Transient User and Developer Manual]]
-- (TODO) [[Tutorial][Tutorial]]
+- [[Developer Quick Start Guide][Quick Start Guide]]
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 - Users are encouraged to add to the [[Tips and Tricks]] wiki page.
 
