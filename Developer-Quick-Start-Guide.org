@@ -304,7 +304,7 @@ of =magit=.
    The compact style is heavily influenced by the CLI style switches and
    arguments that transient was built to control.  The "=" character at the end
    of the long option (~:argument~) results in an argument with a value instead
-   of a boolean switch.
+   of a boolean switch.  Using `--value=default` results in a default value.
 
    Because switches rarely need special behavior, the compact form is more
    common.
@@ -326,12 +326,39 @@ of =magit=.
    #+end_src
 
    #+RESULTS:
-   | [1 transient-column (:description Arguments) ((1 transient-switch (:key -s :description switch :argument --switch :command transient:transient-toys-wave:--switch)) (1 transient-option (:key -a :description argument :argument --argument= :command transient:transient-toys-wave:--argument=)) (1 transient-switch (:key t :description toggle :argument --toggle :command transient:transient-toys-wave:--toggle)) (1 transient-option (:key v :description value :argument --value= :command transient:transient-toys-wave:--value=)))] | [1 transient-column (:description Commands) ((1 transient-suffix (:key ws :description wave some :command transient-toys--wave)) (1 transient-suffix (:key wb :description wave better :command transient-toys--wave)))] |
+   | transient--resume-which-key-mode |
+
+*** Default Values
+
+    Every transient prefix has a value.  It's a list.  You can set it to create
+    defaults for switches and arguments.
+
+   #+begin_src elisp
+     (transient-define-prefix transient-toys-wave ()
+       "Wave at the user"
+
+       :value '("--toggle" "--value=default")
+
+       ["Arguments"
+        ("-s" "switch" "--switch")
+        ("-a" "argument" "--argument=")
+        ("t" "toggle" "--toggle")
+        ("v" "value" "--value=")]
+
+       ["Commands"
+        ("ws" "wave some" transient-toys--wave)
+        ("wb" "wave better" transient-toys--wave)])
+
+     (transient-toys-wave)
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
 
    If you need to fine-tune a switch, use =transient-define-infix=.  Likewise,
    use =transient-define-argument= for fine-tuning an argument.  The class
    definitions can be used as a reference while the
-   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]]
+   [[https://magit.vc/manual/transient/Suffix-Slots.html#Slots-of-transient_002dinfix][manual]
    provides more explanation.
 
    In the example below, =:init-value= is defined to randomly set the switch to
@@ -391,7 +418,7 @@ of =magit=.
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-suffix (:command transient-toys--animals-argument)))] |
 
-*** Choices compact form
+**** Choices compact form
 
    The compact form of choices can be used for a compact argument.  Use =:class
    'transient-option= if you need to force the class.
@@ -405,7 +432,7 @@ of =magit=.
      (transient-toys-animals)
    #+end_src
 
-*** Choices from a function
+**** Choices from a function
 
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-wave:--animal= :choices (fox kitten perigrine otter))))] |
@@ -428,5 +455,3 @@ of =magit=.
 
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-animals:--animal= :always-read t ...)))] |
-
-
