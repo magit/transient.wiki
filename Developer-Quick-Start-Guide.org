@@ -304,7 +304,7 @@ of =magit=.
    The compact style is heavily influenced by the CLI style switches and
    arguments that transient was built to control.  The "=" character at the end
    of the long option (~:argument~) results in an argument with a value instead
-   of a boolean switch.  Using `--value=default` results in a default value.
+   of a boolean switch.  Using =--value=default= results in a default value.
 
    Because switches rarely need special behavior, the compact form is more
    common.
