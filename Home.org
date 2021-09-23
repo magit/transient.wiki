@@ -3,7 +3,8 @@
 * Documentation
 
 - [[Developer Quick Start Guide][Quick Start Guide]]
-- [[https://magit.vc/manual/transient][Transient User and Developer Manual]]
+- [[https://magit.vc/manual/transient][User and Developer Manual]]
+- [[https://github.com/magit/transient/blob/51e833e5152e9fdcdc1dbbf34ad2d4905bde1f69/docs/transient.org][Org File Source for Manual] for searching
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 
 * What is the Purpose of Transient?
