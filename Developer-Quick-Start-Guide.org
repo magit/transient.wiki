@@ -480,7 +480,7 @@ of =magit=.
        :choices '("grape" "orange" "cherry" "lime"))
 
      (transient-define-prefix transient-toys-snowcone-eater ()
-       "Wave at the user"
+       "Select and eat a snowcone"
        :value '("--orange-snowcone") ; default value works!
 
        ["Arguments"
