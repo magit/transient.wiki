@@ -618,3 +618,50 @@ of =magit=.
 
    #+RESULTS:
    | transient--resume-which-key-mode |
+
+** Reading Arguments into Commands
+
+  So far we have focused on UI behaviors, but none of the inputs are being used
+  in commands.  Remember that each transient has a =:value=.  We can get this as
+  a list of strings for any prefix by calling =transient-args= on
+  =transient-current-command=.
+
+  #+begin_src elisp
+
+    ;; By writing the command using interactive style, you can still call the
+    ;; function manually from elisp in order to pass in your own arguments, and it
+    ;; will skip trying to get the arguments from the current transient.
+    (transient-define-suffix transient-toys--msg-args (&optional args)
+      "Show current infix args"
+      :key "a"
+      :description "show arguments"
+      :transient t  ; be sure you are using later than be119ee43fe5f6af2469d366f6ab84204255038d
+      (interactive (list (transient-args transient-current-command)))
+      (message (concat (propertize "Current args: " 'face 'success)
+                       (format "%s" args))))
+
+    (transient-define-argument transient-toys--snowcone-flavor ()
+      :description "Flavor of snowcone"
+      :class 'transient-switches
+      :key "-s"
+      :argument-format "--%s-snowcone"
+      :argument-regexp "\\(--\\(grape\\|orange\\|cherry\\|lime\\)-snowcone\\)"
+      :choices '("grape" "orange" "cherry" "lime"))
+
+    (transient-define-prefix transient-toys-snowcone-eater ()
+      "Eat a flavored snowcone!"
+      :value '("--orange-snowcone")
+
+      ["Arguments"
+       (transient-toys--snowcone-flavor)
+       ("-t" "Topping" "--topping=" :choices ("ice cream" "fruit" "whipped cream" "mochi"))]
+      ["Actions"
+       (transient-toys--msg-args)])
+
+    (transient-toys-snowcone-eater)
+
+  #+end_src
+
+  #+RESULTS:
+  | transient--resume-which-key-mode |
+
