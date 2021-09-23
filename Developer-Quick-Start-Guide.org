@@ -456,6 +456,41 @@ of =magit=.
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-animals:--animal= :always-read t ...)))] |
 
+*** Mutually Exclusive Switches
+
+    An argument with =:class transient-switches= may be used if a set of
+    switches is exclusive.  The key will likely /not/ match the short argument.
+    Regex is used to tell the interface that you are entering one of the
+    choices.  The selected choice will be inserted into =:argument-format=.  The
+    =:argument-regexp= must be able to match any of the valid options.
+
+    *The UX on mutually exclusive switches is a bit of a pain to discover.  You
+    must repeatedly press =:key= in order to cycle through the options.*
+
+    Switches may not have a compact form.
+
+   #+begin_src elisp
+
+     (transient-define-argument transient-toys--snowcone-flavor ()
+       :description "Flavor of snowcone"
+       :class 'transient-switches
+       :key "-s"
+       :argument-format "--%s-snowcone"
+       :argument-regexp "\\(--\\(grape\\|orange\\|cherry\\|lime\\)-snowcone\\)"
+       :choices '("grape" "orange" "cherry" "lime"))
+
+     (transient-define-prefix transient-toys-snowcone-eater ()
+       "Wave at the user"
+
+       ["Arguments"
+        (transient-toys--snowcone-flavor)])
+
+     (transient-toys-snowcone-eater)
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
+
 ** Predicates
 
    Simple
