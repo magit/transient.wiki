@@ -516,3 +516,69 @@ of =magit=.
    #+RESULTS:
    | transient--resume-which-key-mode |
 
+** Levels
+
+   Levels are another way to control visibility.  If some commands are not
+   likely to be used, but you want to give the user a way to see these
+   marginally useful commands, or present multiple depths of UI, it's as simple
+   as adding integers at the beginning of each list or vector.
+
+   The active level is remembered per prefix.  If the active level is less than
+   a prefix or suffixe's level, that suffix or prefix will be hidden.  The user
+   can adjust level within a transient prefix by using (*C-x l*) for
+   =transient-set-level=.  The default active level is 4.  1-7 inclusive is valid.
+
+   The default level is the value of =transient-default-level=.  You san set
+   levels on both prefixes and children (groups and suffixes).  The defaults are
+   =transient--default-prefix-level= and =transient--default-child-level=.
+
+   A hidden group will hide a suffix even if that suffix is at a low enough
+   level.  Issue #153 has some addional information about behavior that might
+   get cleaned up.
+
+   #+begin_src elisp
+     ;; Because command names are used to store and lookup child levels, we have
+     ;; define a macro to generate unqiquely named wavers.  See #153 at
+     ;; https://github.com/magit/transient/issues/153
+     (defmacro transient-toys-define-waver (name)
+       "Define a new suffix named transient-toys--wave-NAME"
+       `(transient-define-suffix ,(intern (format "transient-toys--wave-%s" name)) ()
+          "Wave at the user"
+          :transient t
+          (interactive)
+          (message (propertize
+                    (format "Waves at %s" (current-time-string))
+                    'face 'success))))
+
+      (transient-toys-define-waver "surely")
+      (transient-toys-define-waver "normally")
+      (transient-toys-define-waver "non-essentially")
+      (transient-toys-define-waver "definitely")
+      (transient-toys-define-waver "eventually")
+      (transient-toys-define-waver "surely")
+
+
+      (transient-define-prefix transient-toys-levels-of-waves ()
+                  "Wave at the user"
+
+                  [["Essential Commands"
+                      ;; this binding is normally not displayed.  The value of
+                      ;; `transient-show-common-commands' controls this by default.
+                      ("C-x l" "set level" transient-set-level)]
+
+                   [2 "Per Group" ; 1 is the default default-child-level
+                    ("ws" "wave surely" transient-toys--wave-surely) ; 1 is the default default-child-level
+                    (3"wn" "wave normally" transient-toys--wave-normally)
+                    (5"wb" "wave non-essentially" transient-toys--wave-non-essentially)]
+
+                   [3 "Per Group Somewhat Useful"
+                      ("wd" "wave definitely" transient-toys--wave-definitely)]
+
+                   [5 "Per Group Rare"
+                      ("we" "wave eventually" transient-toys--wave-eventually)]])
+
+                (transient-toys-levels-of-waves)
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
