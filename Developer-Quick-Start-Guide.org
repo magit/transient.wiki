@@ -455,3 +455,64 @@ of =magit=.
 
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-animals:--animal= :always-read t ...)))] |
+
+** Predicates
+
+   Simple
+   [[https://magit.vc/manual/transient/Predicate-Slots.html#Predicate-Slots][predicates]]
+   at the group or element level exist to hide parts of the transient when they
+   cannot be used.
+
+   Open the following toy in buffers with different modes (or change modes) to
+   see the different effects of the mode predicates.
+
+   #+begin_src elisp
+     (defvar feverish nil "Are we feverish?")
+
+     (defun feverish-p ()
+       feverish)
+
+     (transient-define-suffix transient-toys--toggle-feverish ()
+       "Toggle feverish"
+       (interactive)
+         (setf feverish (not feverish))
+         (message (propertize (format "feverish: %s" feverish)
+                              'face 'success)))
+
+     (defun lsp-mode-p ()
+       (bound-and-true-p lsp-mode))
+
+     (transient-define-prefix transient-toys-predicated ()
+       "Wave at the user"
+       ["Empty Groups Not Displayed"
+        ;; in org mode for example, this group doesn't appear
+        ("we" "wave elisp" transient-toys--wave :if-mode emacs-lisp-mode)
+        ("wc" "wave in C" transient-toys--wave :if-mode cc-mode)]
+
+       ["Lists of Modes"
+         ("wm" "wave multiply" transient-toys--wave :if-mode (dired-mode gnus-mode))]
+
+       [["Feverish Actions"
+         ;; note, after toggling, the transient needs to be re-displayed for the predicate to take effect
+         ("f" "toggle feverish" transient-toys--toggle-feverish)
+         ("wf" "wave feverishly" transient-toys--wave :if feverish-p)]
+
+        ["Programming Actions"
+         :if-derived prog-mode
+         ("wp" "wave programishly" transient-toys--wave)
+         ("wl" "wave in lsp" transient-toys--wave :if lsp-mode-p)]
+        ["Special Mode Actions"
+         :if-derived special-mode
+         ("wa" "wave all" transient-toys--wave)
+         ("wd" "wave dired" transient-toys--wave :if-mode dired-mode)]
+        ["Text Mode Actions"
+         :if-derived text-mode
+         ("wo" "wave orgic" transient-toys--wave :if-mode org-mode)
+         ("wx" "wave textually" transient-toys--wave)]])
+
+     (transient-toys-predicated)
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
+
