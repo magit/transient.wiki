@@ -481,6 +481,7 @@ of =magit=.
 
      (transient-define-prefix transient-toys-snowcone-eater ()
        "Wave at the user"
+       :value '("--orange-snowcone") ; default value works!
 
        ["Arguments"
         (transient-toys--snowcone-flavor)])
