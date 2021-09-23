@@ -23,7 +23,7 @@ But when an Emacs command grows to have a truly large set of options and argumen
   complex systems: from how to deal with async sub-processes, defining
   an appropriate major mode, to proposing a modern and intelligent
   user experience.
-  [[https://gist.github.com/abrochard/dd610fc4673593b7cbce7a0176d897de#modern-ux][Conquering Kubernetes in Emacs Notes]]
+  [[https://gist.github.com/abrochard/dd610fc4673593b7cbce7a0176d897de#modern-ux][Presentation notes with source and discussion]]
 - [[https://github.com/tecosaur/screenshot/blob/6faa48a98896e170657820109184f7f55c1a339b/screenshot.el#L72-L87][Macro to define custom variable & infix arguments together]] from screenshot.el
 - [[https://github.com/magit/magit/blob/ce6c64526af61192881b97028d9cb6799d550ad5/lisp/magit-transient.el][Magit defining new classes]]
 - [[https://github.com/alphapapa/org-ql/blob/048de35b07d8d29fc6fa49c34d7ba1fd1c912011/org-ql-view.el#L501][Org QL transient menus]]
