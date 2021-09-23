@@ -635,28 +635,32 @@ of =magit=.
       "Show current infix args"
       :key "a"
       :description "show arguments"
-      :transient t  ; be sure you are using later than be119ee43fe5f6af2469d366f6ab84204255038d
+      :transient t ; be sure you are using later than be119ee43fe5f6af2469d366f6ab84204255038d
       (interactive (list (transient-args transient-current-command)))
       (message (concat (propertize "Current args: " 'face 'success)
                        (format "%s" args))))
 
-    (transient-define-argument transient-toys--snowcone-flavor ()
-      :description "Flavor of snowcone"
-      :class 'transient-switches
-      :key "-s"
-      :argument-format "--%s-snowcone"
-      :argument-regexp "\\(--\\(grape\\|orange\\|cherry\\|lime\\)-snowcone\\)"
-      :choices '("grape" "orange" "cherry" "lime"))
+    (transient-define-suffix transient-toys--eat-snowcone (&optional args)
+      "Eat the snowcone!"
+      :key "e"
+      :description "eat snowcone"
+      (interactive (list (transient-args transient-current-command)))
+      (let ((topping (transient-arg-value "--topping=" args))
+           (flavor (transient-arg-value "--flavor=" args)))
+      (message (concat (propertize
+                        (format "I ate a %s flavored snowcone with %s on top!" flavor topping)
+                        'face 'success)))))
 
     (transient-define-prefix transient-toys-snowcone-eater ()
       "Eat a flavored snowcone!"
-      :value '("--orange-snowcone")
+      :value '("--topping=fruit" "--flavor=cherry")
 
       ["Arguments"
-       (transient-toys--snowcone-flavor)
-       ("-t" "Topping" "--topping=" :choices ("ice cream" "fruit" "whipped cream" "mochi"))]
+       ("-t" "topping" "--topping=" :choices ("ice cream" "fruit" "whipped cream" "mochi"))
+       ("-f" "flavor" "--flavor=" :choices ("grape" "orange" "cherry" "lime"))]
       ["Actions"
-       (transient-toys--msg-args)])
+       (transient-toys--msg-args)
+       (transient-toys--eat-snowcone)])
 
     (transient-toys-snowcone-eater)
 
