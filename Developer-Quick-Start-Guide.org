@@ -492,6 +492,45 @@ of =magit=.
    #+RESULTS:
    | transient--resume-which-key-mode |
 
+*** Incompatible Switches
+
+    If you need to prevent two switches from being set simultaneously, you can
+    set the prefix property =:incompatible= and a list of the long-style
+    switches you want to make exclusive.
+
+    Use a list of lists, where each sublist is the long argument style. Match
+    the use of ~=~ in both arguments and switches.
+
+    *Note:* Currently due to behavior outlined in
+    [[https://github.com/magit/transient/issues/155][155]], mutual exclusion
+    breaks if groups overlap.  Workarounds are likely to contain corner case bugs.
+      
+   #+begin_src elisp
+
+     (transient-define-prefix transient-toys-set-switches ()
+       :incompatible '(
+
+                       ;; uncommenting will break the other two due to this bug
+                       ; ("--switch" "--value=") ; mutual exclusion on pairs works fine
+
+                       ("--switch" "--toggle" "--flip")
+                       ("--argument=" "--value=" "--special-arg="))
+
+       ["Arguments"
+        ("-s" "switch" "--switch")
+        ("-t" "toggle" "--toggle")
+        ("-f" "flip" "--flip")
+
+        ("-a" "argument" "--argument=")
+        ("v" "value" "--value=")
+        ("C-a" "special arg" "--special-arg=")])
+
+     (transient-toys-set-switches)
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
+
 ** Predicates
 
    Simple
