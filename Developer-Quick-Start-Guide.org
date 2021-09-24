@@ -5,6 +5,12 @@ of =magit=.
 - There are some useful links in issue [[https://github.com/magit/transient/issues/51][#51]].
 - Issues with the [[https://github.com/magit/transient/issues?q=is%3Aissue+is%3Aopen+label%3Afaq][`faq` label]] are also useful.
 
+** Running Examples in Org Mode
+
+   This wiki page is edited in Org mode, so you can copy contents from the edit
+   page into a buffer, set to org mode, and then run individual source blocks with
+   =org-babel-execute-src-blk= 
+
 ** Terminology
 
    Transient gets it's name from the non-persistent keymap and the popup UI for
