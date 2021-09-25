@@ -599,23 +599,32 @@ of =magit=.
 
 ** Levels
 
-   Levels are another way to control visibility.  If some commands are not
-   likely to be used, but you want to give the user a way to see these
-   marginally useful commands, or present multiple depths of UI, it's as simple
-   as adding integers at the beginning of each list or vector.
+   Levels are another way to control visibility.  As a developer, you set levels
+   to optionally expose or hide children in a prefix.  As a user, you change
+   those levels to customize what's visible in the transient.
 
-   The active level is remembered per prefix.  If the active level is less than
-   a prefix or suffixe's level, that suffix or prefix will be hidden.  The user
-   can adjust level within a transient prefix by using (*C-x l*) for
-   =transient-set-level=.  The default active level is 4.  1-7 inclusive is valid.
+   Per-suffix and per-group, the user can set the level at which the child will
+   be visible.  Each prefix has an active level, remembered per prefix.  If the
+   child level is less-than-or-equal to the child level, the child is visible.
 
-   The default level is the value of =transient-default-level=.  You san set
-   levels on both prefixes and children (groups and suffixes).  The defaults are
-   =transient--default-prefix-level= and =transient--default-child-level=.
+   Adding default levels for children is as simple as adding integers at the
+   beginning of each list or vector.  If some commands are not likely to be
+   used, instead of making the hard choice to include them or not, you can
+   provide them, but tell the customizing user to set the appropriate level.
+
+   The user can adjust levels within a transient prefix by using (*C-x l*) for
+   =transient-set-level=.  The default active level is 4, stored in
+   =transient-default-level=.  The default level for children is 1, stored in
+   =transient--default-child-level=. 1-7 inclusive is valid.
 
    A hidden group will hide a suffix even if that suffix is at a low enough
    level.  Issue #153 has some addional information about behavior that might
    get cleaned up.
+
+   Press (*C-l*) to open the levels UI for the user.  Press (*C-l*) again to
+   change the active level.  Press a key such as "we" to change the level for a
+   child.  After you cancel editing with (*C-g*), you will see that children
+   have either become visible or invisible depending on the changes you made.
 
    #+begin_src elisp
      ;; Because command names are used to store and lookup child levels, we have
