@@ -411,7 +411,7 @@ of =magit=.
        :description "Animals"
        ; :multi-value t ; multi-value can be set to --animals=fox,otter,kitten etc
        :class 'transient-option
-       :choices '("fox" "kitten" "perigrine" "otter"))
+       :choices '("fox" "kitten" "peregrine" "otter"))
 
      (transient-define-prefix transient-toys-animals ()
        "Select animal"
@@ -433,21 +433,28 @@ of =magit=.
      (transient-define-prefix transient-toys-animals ()
        "Select animal"
        ["Arguments"
-        ("-a" "Animal" "--animal=" :choices ("fox" "kitten" "perigrine" "otter"))])
+        ("-a" "Animal" "--animal=" :choices ("fox" "kitten" "peregrine" "otter"))])
 
      (transient-toys-animals)
    #+end_src
 
+   #+RESULTS:
+   | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-wave:--animal= :choices (fox kitten peregrine otter))))] |
+
 **** Choices from a function
 
-   #+RESULTS:
-   | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-wave:--animal= :choices (fox kitten perigrine otter))))] |
-
    #+begin_src elisp
-     (defun transient-toys--animal-choices (a b c)
+     (defun transient-toys--animal-choices (complete-me filter-p completion-type)
+      ;; complete-me: whatever the user has typed so far
+      ;; filter-p: function you should use to filter candidates (only nil seen so far)
+      ;; completion-type: t on first input and (metadata . alist) thereafter
+      ;;
+      ;; Documentation is from Emacs.  This is not transient-specific behavior
+      ;; https://www.gnu.org/software/emacs/manual/html_node/elisp/Programmed-Completion.html
+
       (if (eq 0 (random 2))
           '("fox" "kitten" "otter")
-        '("ant" "perigrine" "zebra")))
+        '("ant" "peregrine" "zebra")))
 
      (transient-define-prefix transient-toys-animals ()
        "Select animal"
@@ -458,6 +465,7 @@ of =magit=.
 
      (transient-toys-animals)
    #+end_src
+
 
    #+RESULTS:
    | [1 transient-column (:description Arguments) ((1 transient-option (:key -a :description Animal :argument --animal= :command transient:transient-toys-animals:--animal= :always-read t ...)))] |
