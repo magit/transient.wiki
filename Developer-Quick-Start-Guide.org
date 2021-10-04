@@ -689,6 +689,112 @@
 
    #+RESULTS:
    | transient--resume-which-key-mode |
+
+** Custom Infix Types
+
+   If you need to set and display a custom type, the fastest way is through
+   eieio and applying a bit of simple OOP.  =:initform= is a default value.
+   =:initarg= configures which argument to pick up from the class constructor.
+   [[https://www.gnu.org/software/emacs/manual/html_mono/eieio.html#Inheritance][The
+   eieio docs]] have some simple examples that should quickly get you up to
+   speed.
+
+   Let's write a transient menu that can interrogate transient prefixes!  We
+   need to be able to pick a child from the prefix's layout and then get
+   information about its properties and finally to set the properties.
+
+   First we need an infix to pick, store, and display the suffix or group we are
+   operating on.
+
+   We will use several new pieces here:
+
+   - =transient-get-suffix= To get suffix by a key, location, or command symbol
+   - =transient-format-description= Method works on children to get their
+     description string
+
+   #+begin_src elisp
+
+     ;; The children we will be picking can be of several forms.  The
+     ;; transient--layout symbol property of a prefix is a vector of vectors, lists,
+     ;; and strings.  It's not the actual eieio types or we would use
+     ;; `transient-format-description'
+     (defun transient-toys--layout-child-desc (layout-child)
+       "Get the description from a transient layout vector or list."
+       (cond
+        ((vectorp layout-child) (or (plist-get (aref layout-child 2) :description) "<group>")) ; group
+        ((stringp layout-child) layout-child) ; plain-text child
+        ((listp layout-child) (plist-get (elt layout-child 2) :description)) ; suffix
+        (t (format "idk: %s" layout-child))))
+
+     ;; Inherit from variable abstract class
+     (defclass transient-child-variable (transient-variable)
+       ((reader :initform #'transient-child-variable--reader )
+        (transient :initform 'transient--do-call))) ; we want access to transient-current-command
+
+     ;; We have to define this on non-abstract infix classes.  See
+     ;; `transient-init-value' in transient source.
+     (cl-defmethod transient-init-value ((obj transient-child-variable))
+       (oset obj value nil))
+
+     (cl-defmethod transient-prompt ((obj transient-child-variable))
+       "Location, a key \"a\", 'suffix-command, or coordinates (0 0 1): ")
+
+     ;; Customize how we display our value since it's actual value is ugly
+     (cl-defmethod transient-format-value ((obj transient-child-variable))
+       "All transient children have some description we can display.
+     Show either the child's description or a default if no child is selected."
+       (let ((value (if (slot-boundp obj 'value) (slot-value obj 'value) nil)))
+         (if value
+             (propertize
+              (format "(%s)" (transient-toys--layout-child-desc value))
+              'face 'transient-value)
+           (propertize "¯\_(ツ)_/¯" 'face 'transient-inactive-value))))
+
+     ;; We repeat the read using a lisp expression from `read-from-minibuffer' to get
+     ;; the LOC key for `transient-get-suffix' until we get a valid result.  This
+     ;; ensures we don't store an invalid LOC.
+     (defun transient-child-variable--reader (prompt initial-input history)
+       "Read a location and check that it exists within the current transient."
+       (save-match-data
+         (cl-block nil ; allows cl-return
+           (while t
+             ;; read a string, then read it as a lisp object
+             (let* ((loc (read (read-from-minibuffer prompt initial-input nil nil history)))
+                    (child (ignore-errors (transient-get-suffix transient-current-command loc))))
+               (when child
+                 (cl-return child)) ; breaks loop
+               (message
+                (propertize
+                 (format "Location could not be found in prefix %s"
+                         transient-current-command) 'face 'error))
+               (sit-for 1)))))) ; wait a second
+
+     ;; TODO really wish I don't need explicit infix declation
+     (transient-define-infix transient-toys--inception-child ()
+       :class transient-child-variable)
+
+     ;; All set!  This transient just tests our or new toy.
+     (transient-define-prefix transient-toys-inception-set ()
+       "Pick a suffix, any suffix"
+       [["Pick"
+         ("c" "child" transient-toys--inception-child :class transient-child-variable)]])
+
+     (transient-toys-inception-set)
+
+   #+end_src
+
+   #+RESULTS:
+   | transient--resume-which-key-mode |
+   
+*** TODO Rewrite a bit to store LOC for consumption via =transient-current-prefixes=
+
+    Setting values is cool, but we want to use them.  Transient variables don't
+    show up in =transient-arguments= calls.  This is fine because those are
+    pretty specific to CLI building.
+
+    We want to set arbitrary properties on a an arbitrary child.  To do this, we
+    need to retain the LOC for making =transient-suffix-put= and also to get the
+    available slots of the suffix and group objects.
    
 ** TODO History Key
 
