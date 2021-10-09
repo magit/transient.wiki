@@ -987,6 +987,171 @@
   #+RESULTS:
   | transient--resume-which-key-mode |
 
+* Flow Control
+
+  You don't always want to build trees of commands.  Sometimes you don't need to
+  show another level to complete a command.  Sometimes you want to return to a
+  previous level.
+
+** Pre-Commands
+
+   Before a command body runs, a pre-command is what sets up the state for that
+   command to run in (=transient-current-prefix= =transient-current-suffixes=
+   etc).  The pre-command also currently configures what will happen in
+   post-command.  *The pre-command affects behavior both before and after your
+   command body, so it's safe to think of it as configuring both the entry state
+   setup and after-return behavior*
+
+   This example is a sentence builder.  It uses both commands that "stay"
+   transient and those that exit.
+
+   #+begin_src elisp
+
+     ;; need this loaded
+     (require 'notifications)
+
+     ;; We're going to construct a sentence with a transient.  This is where it's stored.
+     (defvar transient-toys---sentence "let's transient!"
+       "Sentence under construction.")
+
+     ;; This prefix displays the value of `transient-toys---sentence' and sets it
+     ;; interactively (using regular lisp variables, not infix values)
+     (transient-define-suffix transient-toys-sentence (sentence)
+       "Set the sentence from minibuffer read"
+       :transient t
+       :description '(lambda () (concat "set sentence: "
+                                        (propertize
+                                         (format "%s" transient-toys---sentence)
+                                         'face 'transient-argument)))
+       (interactive (list (read-string "Sentence: " transient-toys---sentence)))
+       (setf transient-toys---sentence sentence))
+
+     ;; Next we define some update commands.  We don't want these commands to dismiss
+     ;; the transient, so we set their `:transient' slot to t for `transient--do-stay'.
+     ;; https://github.com/magit/transient/blob/master/docs/transient.org#transient-state
+     (transient-define-suffix transient-toys-append-dot ()
+       "Append a dot to current sentence"
+       :description "append dot"
+       :transient t ; true equates to `transient--do-call'
+       (interactive)
+       (setf transient-toys---sentence (concat transient-toys---sentence "•")))
+
+     (transient-define-suffix transient-toys-append-snowman ()
+       "Append a snowman to current sentence"
+       :description "append snowman"
+       :transient t
+       (interactive)
+       (setf transient-toys---sentence (concat transient-toys---sentence "☃")))
+
+     (transient-define-suffix transient-toys-clear ()
+       "Clear current sentence"
+       :description "clear"
+       :transient t
+       (interactive)
+       (setf transient-toys---sentence ""))
+
+     ;; Now we want to consume our sentence.  These commands are the terminal verbs
+     ;; of our sentence construction, so they use the default `transient-do-exit'
+     ;; behavior.
+     (transient-define-suffix transient-toys-message ()
+       "Send the constructed sentence in a message"
+       :description "show sentence"
+       ;; nil sets the default `transient--do-exit' behavior
+       ;; :transient nil
+       (interactive)
+       (message "constructed sentence: %s" (propertize transient-toys---sentence 'face 'transient-argument))
+       (setf transient-toys---sentence ""))
+
+     (transient-define-suffix transient-toys-notify ()
+       "Notify with constructed sentence"
+       :description "notify sentence"
+       (interactive)
+       (notifications-notify :title "Constructed Sentence:" :body
+                             transient-toys---sentence)
+       (setf transient-toys---sentence ""))
+
+     (transient-define-prefix transient-toys-sentence-toy ()
+       "Create a sentence with several objects and a verb"
+       ["Sentence Toy!"
+        ("SPC" transient-toys-sentence)]
+       [["Transient Suffixes"
+        ("d" transient-toys-append-dot)
+        ("s" transient-toys-append-snowman)
+        "" ; empty string inserts a gap, visually separating the appends from the clear
+        ("c" transient-toys-clear)]
+        ["Non-Transient Suffixes"
+        ("m" transient-toys-message)
+        ("n" transient-toys-notify)]])
+
+     (transient-toys-sentence-toy)
+
+   #+end_src
+
+   #+RESULTS:
+
+** Early completion
+
+   A prefix can choose to display itself or can also, if it's able to complete
+   the work without further user interaction, return early without any display.
+
+   =transient-define-prefix= can have a body.  It's an interactive command.
+   Within that body, if you decline to call =transient-setup= then your prefix
+   will return early.
+
+   In the following example:
+
+   - suffix to toggle verbosity
+   - prefix that can return early when verbosity is off
+   - parent prefix to dispatch the two
+
+*** Errata
+
+    Currently there is a slight lack of support in "return" behavior and it's
+    not straightforward to make =transient-toys--message= "return" both from its
+    verbose and non-verbose paths.
+
+   #+begin_src elisp
+
+     (defvar transient-toys--complex nil "Show verbose menu or not")
+
+     (transient-define-suffix transient-toys--toggle-verbose ()
+       :transient t
+       (interactive)
+       (setf transient-toys--complex (not transient-toys--complex))
+       (message (propertize (concat "Complexity set to: "
+                                    (if transient-toys--complex "true" "false"))
+                            'face 'success)))
+
+     (transient-define-prefix transient-toys--message ()
+       ["Complex Messages"
+        ("s" "snow people" (lambda () (interactive)
+                             (message (propertize "☃☃☃☃☃☃☃☃☃☃" 'face 'success)))
+         :transient transient--do-quit-one)
+        ("r" "radiations" (lambda () (interactive)
+                            (message (propertize "☢☢☢☢☢☢☢☢☢" 'face 'success)))
+         :transient transient--do-quit-one)
+        ("k" "kitty cats" (lambda () (interactive)
+                            (message (propertize "🐈🐈🐈🐈🐈🐈🐈🐈🐈🐈" 'face 'success)))
+         :transient transient--do-quit-one)]
+
+       ;; The body that will either set itself up or return early
+       (interactive)
+       (if transient-toys--complex
+           (transient-setup 'transient-toys--message)
+         (message (propertize "Simple and boring!" 'face 'success))))
+
+     (transient-define-prefix transient-toys-parent ()
+       [["Send Message"
+         ("m" "message" transient-toys--message)]
+        ["Toggle Verbose"
+         ("t" "toggle verbose" transient-toys--toggle-verbose)]])
+
+     (transient-toys-parent)
+
+   #+end_src
+
+   #+RESULTS:
+
 * Controlling Visibility
 
   At times, you need a prefix to show or hide certain options depending on the
