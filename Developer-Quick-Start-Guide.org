@@ -578,17 +578,13 @@
     Use a list of lists, where each sublist is the long argument style. Match
     the string completely, including use of ~=~ in both arguments and switches.
 
-    *Currently due to behavior outlined in
-    [[https://github.com/magit/transient/issues/155][155]], mutual exclusion
-    breaks if groups overlap.  Workarounds are likely to contain corner case bugs.*
-
    #+begin_src elisp
 
      (transient-define-prefix transient-toys-set-switches ()
        :incompatible '(
 
-                       ;; uncommenting will break the other two due to this bug
-                       ; ("--switch" "--value=")
+                       ;; update your transient version if you experience #129 / #155
+                       ("--switch" "--value=")
 
                        ("--switch" "--toggle" "--flip")
                        ("--argument=" "--value=" "--special-arg="))
