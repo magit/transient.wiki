@@ -464,7 +464,7 @@
 ** Choices
 
    Choices can be set for an argument.  The property API and
-   =transient-define-argument= are equavalent for configuring choices.  You can
+   =transient-define-argument= are equivalent for configuring choices.  You can
    either hardcode or generate choices.
 
    #+begin_src elisp
