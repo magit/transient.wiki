@@ -2,7 +2,7 @@
 
 * Documentation
 
-- [[Developer Quick Start Guide][Quick Start Guide]]
+- [[Developer Quick Start Guide][Quick Start Guide for Developers]]
 - [[https://magit.vc/manual/transient.html][User and Developer Manual]]
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 
