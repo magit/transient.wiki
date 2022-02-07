@@ -27,8 +27,8 @@
 
 *** Nesting Sub-Prefixes
 
-   A prefix can be bound as a suffix.  This is what happens when, in the
-   =magit-dispatch= transient, you select =l= for =magit-log=. When calling
+   A prefix can also be bound as a suffix, enabling /nested/ prefixes.  This is what happens when, in the
+   =magit-dispatch= transient (=?=), you select =l= for =magit-log=. When calling
    nested transients, the sentences look like this:
 
    =Prefix -> Sub-Prefix -> Sub-Prefix -> Suffix=
