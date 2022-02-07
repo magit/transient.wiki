@@ -204,7 +204,7 @@
    If you just list the key and symbol followed by properites, it is also
    a supported compact suffix form:
 
-   =("wf" transient-toys--wave :descritpion "wave furiously")=
+   =("wf" transient-toys--wave :description "wave furiously")=
 
 ** Quoting Note for Vectors
 
