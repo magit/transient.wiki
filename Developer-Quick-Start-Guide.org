@@ -1237,9 +1237,9 @@
    level.  Issue #153 has some addional information about behavior that might
    get cleaned up.
 
-   Press (*C-l*) to open the levels UI for the user.  Press (*C-l*) again to
+   Press (*C-x l*) to open the levels UI for the user.  Press (*C-x l*) again to
    change the active level.  Press a key such as "we" to change the level for a
-   child.  After you cancel editing with (*C-g*), you will see that children
+   child.  After you cancel level editing with (*C-g*), you will see that children
    have either become visible or invisible depending on the changes you made.
 
    #+begin_src elisp
