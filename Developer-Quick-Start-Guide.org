@@ -372,7 +372,7 @@
          ("v" "value" "--value=")]
 
         ["More Arguments"
-         ("-f" "argument with forced classs" "--forced-class " :class transient-option)
+         ("-f" "argument with forced class" "--forced-class " :class transient-option)
          ("I" "argument with inline" ("-i" "--inline-shortarg="))
          ("S" "inline shortarg switch" ("-n" "--inline-shortarg-switch"))]]
 
