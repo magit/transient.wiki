@@ -39,7 +39,7 @@
    are specialized suffixes made for this purpose.  A full command sentence with
    infixes may look like this:
 
-   =Prifix -> Infix -> Infix -> Suffix=
+   =Prefix -> Infix -> Infix -> Suffix=
 
 *** Summary
 
