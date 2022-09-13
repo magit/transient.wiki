@@ -201,7 +201,7 @@
    #+RESULTS:
    | transient--resume-which-key-mode |
 
-   If you just list the key and symbol followed by properites, it is also
+   If you just list the key and symbol followed by properties, it is also
    a supported compact suffix form:
 
    =("wf" transient-toys--wave :description "wave furiously")=
