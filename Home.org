@@ -2,13 +2,26 @@
 
 * Documentation
 
-- [[Developer Quick Start Guide][Quick Start Guide for Developers]]
+- [[Transient Showcase, a literate org guide with over 20 examples][https://github.com/positron-solutions/transient-showcase]]
 - [[https://magit.vc/manual/transient.html][User and Developer Manual]]
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 
-* What is the Purpose of Transient?
+The manual is built-into Emacs and accessible under the =info-display-manual= command.
+
+** What does transient do?
+
+- displays current state of arguments
+- display and manage lifecycle of modal bindings
+- contextual user interface
+- flow control for wizard-like composition of interactive forms
+- history & persistence
+- rendering arguments for controlling CLI programs
+
+** For CLI Programs
 
 Complexity tends to grow with time.  How do you manage the complexity of commands?  Consider the humble shell command =ls=.  It now has over /fifty/ command line options.  Some of these are boolean flags (=ls -l=). Some take arguments (=ls --sort=s=).  Some have no effect unless paired with other flags (=ls -lh=).  Some are _mutually exclusive_ (=ls -ltc=).  Some shell commands even have so many options that they introduce /subcommands/ (=git branch= vs. =git commit=), each with their own rich set of options (=git branch -f=).
+
+** For composing interactive commands
 
 What about Emacs commands used interactively? How do these handle options?  One solution is to make many versions of the same command, so you don't need to! Consider: =delete-other-windows= vs. =delete-other-windows-vertically= (among many similar examples). Some Emacs commands will simply prompt you for the next "argument" (=M-x switch-to-buffer=).  Another common solution is to use /[[https://www.gnu.org/software/emacs/manual/html_node/elisp/Prefix-Command-Arguments.html][prefix arguments]]/, which usually start with =C-u=.  Sometimes these are sensibly numerical in nature (=C-u 4 M-x forward-paragraph= to move forward 4 paragraphs).  But sometimes they function instead as boolean "switches" (=C-u C-SPACE= to jump to the last mark instead of just setting it, =C-u C-u C-SPACE= to unconditionally set the mark).  Since there aren't many standards for the use of prefix options, you have to read the command's documentation to find out what the possibilities are.  
 
