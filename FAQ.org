@@ -3,6 +3,21 @@ The manual comes with a [[https://magit.vc/manual/transient/FAQ.html][FAQ]].
 Additionally some issues in the issue tracker are
 [[https://github.com/magit/transient/issues?q=label%3Afaq+][marked with the *faq* label]].
 
+** Nearly compatible packages
+
+- [[https://github.com/magnars/multiple-cursors.el][multiple-cursors]] explicitly calls ~pre-command-hook~ and ~post-command-hook~, which confuses the hell out of Transient.  See [[https://github.com/magit/transient/discussions/259][#259]].  Luckily this can easily be prevented:
+
+  #+begin_src emacs-lisp
+    (defun multiple-cursors--suppress-transient-command-hook (fn)
+      (unless mc--executing-command-for-fake-cursor
+        (funcall fn)))
+    (advice-add 'transient--pre-command :around
+                #'multiple-cursors--suppress-transient-command-hook)
+    (advice-add 'transient--post-command :around
+                #'multiple-cursors--suppress-transient-command-hook)
+  #+end_src
+
+
 ** Incompatible packages
 
 - [[https://github.com/emacsorphanage/popwin][popwin]] see [[https://github.com/magit/magit/issues/4082][magit#4082]]
