@@ -2,7 +2,7 @@
 
 * Documentation
 
-- [[https://github.com/positron-solutions/transient-showcase][Transient Showcase, a literate org guide with over 20 examples]]
+- [[https://github.com/positron-solutions/transient-showcase][Transient Showcase, a literate org guide]]
 - [[https://magit.vc/manual/transient.html][User and Developer Manual]]
 - [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 
