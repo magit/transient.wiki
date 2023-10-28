@@ -1,0 +1,197 @@
+While transient commands were inspired by regular prefix keys and
+prefix arguments, they are also quite different and much more complex.
+
+The following diagrams illustrate some of the differences.
+
+- =(c)= represents a return to the command loop.
+- =(+)= represents the user's choice to press one key or another.
+- ={WORD}= are possible behaviors.
+- ={NUMBER}= is a footnote.
+
+*Sadly GitHub corrupts the below ascii diagrams.  Please let me know
+if find a way to work around that.*
+
+*** Regular Prefix Commands
+
+Documented in the Elisp manual in [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Prefix-Keys.html][Prefix-Keys]].
+
+#+begin_example
+                                    ,--> command1 --> (c)
+                                    |
+  (c)-(+)-> prefix command or key --+--> command2 --> (c)
+                                    |
+                                    `--> command3 --> (c)
+#+end_example
+
+*** Regular Prefix Arguments
+
+Documented in the Elisp manual in [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Prefix-Command-Arguments.html][Prefix Command Arguments]].
+
+#+begin_example
+          ,----------------------------------,
+          |                                  |
+          v                                  |
+  (c)-(+)---> prefix argument command --(c)-(+)-> any command --> (c)
+                 |                                        ^        |
+                 |                                        |        |
+                 `-- sets or changes --, ,-- maybe used --'        |
+                                       | |                         |
+                                       v |                         |
+                            prefix argument state                  |
+                                        ^                          |
+                                        |                          |
+                                        `-------- discards --------'
+#+end_example
+
+*** Transients
+
+This diagram ignores the infix value and external state:
+
+#+begin_example
+  (c)
+   |        ,- {stay} ------<-,-<------------<-,-<---,
+  (+)       |                 |                |     |
+   |        |                 |                |     |
+   |        |   ,--> infix1 --|                |     |
+   |        |   |             |                |     |
+   |        |   |--> infix2 --|                |     |
+   v        v   |             |                |     |
+   prefix -(c)-(+)-> infix3 --'                ^     |
+                |                              |     |
+                |---------------> suffix1 -->--|     |
+                |                              |     |
+                |---------------> suffix2 ----{1}------> {exit} --> (c)
+                |                                    |
+                |---------------> suffix3 -------------> {exit} --> (c)
+                |                                    |
+                `--> any command --{2}-> {warn} -->--|
+                                    |                |
+                                    |--> {noop} -->--|
+                                    |                |
+                                    |--> {call} -->--'
+                                    |
+                                    `------------------> {exit} --> (c)
+#+end_example
+
+This diagram takes the infix value into account to an extend, while
+still ignoring external state:
+
+#+begin_example
+  (c)
+   |        ,- {stay} ------<-,-<------------<-,-<---,
+  (+)       |                 |                |     |
+   |        |                 |                |     |
+   |        |   ,--> infix1 --|                |     |
+   |        |   |    |        |                |     |
+   |        |   ,--> infix2 --|                |     |
+   v        v   |    |        |                |     |
+   prefix -(c)-(+)-> infix3 --'                |     |
+                |    |                         ^     |
+                |    |                         |     |
+                |---------------> suffix1 -->--|     |
+                |    |             ^           |     |
+                |    |             |           |     |
+                |---------------> suffix2 ----{1}------> {exit} --> (c)
+                |    |             ^                 |     |
+                |    |             |                 |     v
+                |    |             |                 |     |
+                |---------------> suffix3 -------------> {exit} --> (c)
+                |    |             ^                 |     |
+                | sets             |                 |     v
+                |    |             maybe             |     |
+                |    |             used              |     |
+                |    |             |                 |     |
+                |    |     infix --'                 |     |
+                |    `---> value                     |     |
+                |           ^                        |     |
+                |           |                        |     |
+                |       hides                        |     |
+                |           |                        |     |
+                |           `--------------------------<---|
+                |                                    |     |
+                `--> any command --{2}-> {warn} -->--|     |
+                                    |                |     |
+                                    |--> {noop} -->--|     |
+                                    |                |     |
+                                    |--> {call} -->--'     ^
+                                    |                      |
+                                    `------------------> {exit} --> (c)
+#+end_example
+
+This diagram provides more information about the infix value
+and also takes external state into account.
+
+#+begin_example
+                                         ,----sets--- "anything"
+                                         |
+                                         v
+                        ,---------> external
+                        |           state
+                        |            | |
+                        |  initialized |                      ☉‿⚆
+                     sets         from |
+                        |            | maybe
+                        | ,----------' used
+                        | |            |
+  (c)                   | |            v
+   |        ,- {stay} --|---<-,-<------|-----<-,-<---,
+  (+)       |           | |   |        |       |     |
+   |        |           | v   |        |       |     |
+   |        |   ,--> infix1 --|        |       |     |
+   |        |   |       | |   |        |       |     |
+   |        |   |       | v   |        |       |     |
+   |        |   ,--> infix2 --|        |       |     |
+   |        |   |    | ^      |        |       |     |
+   v        v   |    | |      |        |       |     |
+   prefix -(c)-(+)-> infix3 --'        |       |     |
+                |    | ^               |       ^     |
+                |    | |               v       |     |
+                |---------------> suffix1 -->--|     |
+                |    | |            ^  |       |     |
+                |    | |            |  v       |     |
+                |---------------> suffix2 ----{1}------> {exit} --> (c)
+                |    | |            ^  |             |     |
+                |    | |            |  |             |     v
+                |    | |            |  v             |     |
+                |---------------> suffix3 -------------> {exit} --> (c)
+                |    | |            ^                |     |
+                | sets |            |                |     v
+                |    | initialized  maybe            |     |
+                |    | from         used             |     |
+                |    | |            |                |     |
+                |    | `-- infix ---'                |     |
+                |    `---> value -----------------------------> persistent
+                |           ^ ^                      |     |    across
+                |           | |                      |     |    invocations -,
+                |       hides |                      |     |                 |
+                |           | `----------------------------------------------'
+                |           |                        |     |
+                |           `--------------------------<---|
+                |                                    |     |
+                `--> any command --{2}-> {warn} -->--|     |
+                                    |                |     |
+                                    |--> {noop} -->--|     |
+                                    |                |     |
+                                    |--> {call} -->--'     ^
+                                    |                      |
+                                    `------------------> {exit} --> (c)
+#+end_example
+
+- ={1}= Transients can be configured to be exited when a suffix command
+  is invoked.  The default is to do so for all suffixes except for
+  those that are common to all transients and which are used to
+  perform tasks such as providing help and saving the value of the
+  infix arguments for future invocations.  The behavior can also be
+  specified for individual suffix commands and may even depend on
+  state.
+
+- ={2}= Transients can be configured to allow the user to invoke
+  non-suffix commands.  The default is to not allow that and instead
+  warn the user.
+
+Despite already being rather complex, even the last diagram leaves out
+many details.  Most importantly it implies that the decision whether
+to remain transient is made later than it actually is made (for the
+most part a function on ~pre-command-hook~ is responsible).  But such
+implementation details are of little relevance to users and are
+covered elsewhere.
