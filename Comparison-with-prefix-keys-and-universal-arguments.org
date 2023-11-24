@@ -9,7 +9,7 @@ The following diagrams illustrate some of the differences.
 - ={NUMBER}= is a footnote.
 
 *Sadly GitHub corrupts the below ascii diagrams.  Please let me know
-if find a way to work around that.*
+if you find a way to work around that.*
 
 *** Regular Prefix Commands
 
