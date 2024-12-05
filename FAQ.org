@@ -21,6 +21,6 @@ Additionally some issues in the issue tracker are
 ** Incompatible packages
 
 - [[https://github.com/emacsorphanage/popwin][popwin]] see [[https://github.com/magit/magit/issues/4082][magit#4082]]
-- [[https://depp.brause.cc/shackle][shackle]] see [[https://github.com/magit/transient/discussions/251][#251]]
+- [[https://depp.brause.cc/shackle][shackle]] see [[https://github.com/magit/transient/discussions/236][#236]] and [[https://github.com/magit/transient/discussions/251][#251]]
 
 Packages whose motivation is something like "/window management is complex for no good reason, let's make it trivial again/" have a high likelihood of breaking packages that depend on some of the neutered functionality.
