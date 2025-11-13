@@ -3,8 +3,8 @@
 * Documentation
 
 - [[https://github.com/positron-solutions/transient-showcase][Transient Showcase, a literate org guide]]
-- [[https://magit.vc/manual/transient.html][User and Developer Manual]]
-- [[https://magit.vc/manual/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
+- [[https://docs.magit.vc/transient.html][User and Developer Manual]]
+- [[https://docs.magit.vc/transient/FAQ.html][FAQ]] and [[FAQ][more FAQ]]
 
 The manual is built-into Emacs and accessible under the =info-display-manual= command.
 

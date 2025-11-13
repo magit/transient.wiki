@@ -1,6 +1,6 @@
 *** Magit-Popup
 
-Transient is the successor to [[https://magit.vc/manual/magit-popup][Magit-Popup]].
+Transient is the successor to [[https://docs.magit.vc/magit-popup][Magit-Popup]].
 
 One major difference between these two implementations of the same
 ideas is that while Transient uses transient keymaps and embraces the
